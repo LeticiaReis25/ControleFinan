@@ -37,6 +37,22 @@ async function cadastrar(nome, usuarioId) {
     };
 }
 
+async function buscar(id) {
+    const conta = await contasModel.buscarPorId(id);
+
+    if (!conta) {
+        return {
+            status: 404,
+            body: { erro: "Conta não encontrada." }
+        };
+    }
+
+    return {
+        status: 200,
+        body: conta
+    };
+}
+
 async function listar(usuarioId) {
     let contas = await contasModel.buscarTodas();
 
@@ -85,4 +101,49 @@ async function saldo(id) {
     };
 }
 
-export default { cadastrar, listar, saldo };
+async function excluir(id) {
+    const conta = await contasModel.buscarPorId(id);
+
+    if (!conta) {
+        return {
+            status: 404,
+            body: { erro: "Conta não encontrada." }
+        };
+    }
+
+    await contasModel.remover(id);
+
+    return {
+        status: 200,
+        body: { mensagem: "Conta excluída com sucesso." }
+    };
+}
+
+
+async function atualizar(id, dados) {
+    const conta = await contasModel.buscarPorId(id);
+
+    if (!conta) {
+        return {
+            status: 404,
+            body: { erro: "Conta não encontrada." }
+        };
+    }
+
+    const atualizada = await contasModel.atualizar(id, dados);
+
+    if (!atualizada) {
+        return {
+            status: 404,
+            body: { erro: "Não foi possível atualizar a conta." }
+        };
+    }
+
+    return {
+        status: 200,
+        body: { mensagem: "Conta atualizada com sucesso." }
+    };
+}
+
+
+export default { cadastrar, listar, saldo, excluir, atualizar, buscar};
